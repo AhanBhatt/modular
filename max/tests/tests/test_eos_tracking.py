@@ -189,3 +189,18 @@ def test_empty_token() -> None:
     t = EOSTracker(eos_stop_strings=["ab"])
     assert t.is_eos_from_string("") is None
     assert t.is_eos_from_string("ab") == "ab"
+
+
+@pytest.mark.parametrize(
+    ("left", "right"),
+    [
+        ("x" * 30 + "ST", "OP!!"),
+        ("x" * 30 + "ST", "OP yEND!"),
+        ("", "STOP" + "x" * 29),
+        ("x" * 28 + "ST", "OP"),
+    ],
+)
+def test_stop_survives_history_compaction(left: str, right: str) -> None:
+    tracker = EOSTracker(eos_stop_strings=["END!", "STOP"])
+    assert tracker.is_eos_from_string(left) is None
+    assert tracker.is_eos_from_string(right) == "STOP"

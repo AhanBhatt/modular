@@ -150,12 +150,6 @@ class EOSTracker(BaseModel):
 
         self._continuation_tail += next_token_decoded
 
-        # Magic number; just don't proc this constantly
-        if len(self._continuation_tail) > 8 * self._max_stop_length:
-            self._continuation_tail = self._continuation_tail[
-                -self._max_stop_length :
-            ]
-
         # Find the best match for the stop string
         best_pos = len(self._continuation_tail)
         best_match = None
@@ -165,5 +159,11 @@ class EOSTracker(BaseModel):
             if 0 <= pos < best_pos:
                 best_pos = pos
                 best_match = s
+
+        # Compact only after searching so we keep matches spanning chunks.
+        if len(self._continuation_tail) > 8 * self._max_stop_length:
+            self._continuation_tail = self._continuation_tail[
+                -self._max_stop_length :
+            ]
 
         return best_match
