@@ -973,7 +973,8 @@ def _server_token_stats(usage: Mapping[str, Any]) -> ServerTokenStats:
         completion_tokens=_usage_count(usage.get("completion_tokens")),
         total_tokens=_usage_count(usage.get("total_tokens")),
         cached_tokens=_usage_count(cached) or 0,
-        cached_tokens_reported=isinstance(details, Mapping),
+        cached_tokens_reported=isinstance(details, Mapping)
+        and "cached_tokens" in details,
     )
 
 

@@ -828,6 +828,39 @@ class TestOpenAIStreamRecorder:
                 True,
                 id="integral_float_strings",
             ),
+            pytest.param(
+                {
+                    "prompt_tokens": 3,
+                    "completion_tokens": 1,
+                    "total_tokens": 4,
+                    "prompt_tokens_details": {},
+                },
+                0,
+                False,
+                id="empty_details",
+            ),
+            pytest.param(
+                {
+                    "prompt_tokens": 3,
+                    "completion_tokens": 1,
+                    "total_tokens": 4,
+                    "prompt_tokens_details": {"audio_tokens": 12},
+                },
+                0,
+                False,
+                id="audio_only_details",
+            ),
+            pytest.param(
+                {
+                    "prompt_tokens": 3,
+                    "completion_tokens": 1,
+                    "total_tokens": 4,
+                    "prompt_tokens_details": {"cached_tokens": 0},
+                },
+                0,
+                True,
+                id="zero_cached_tokens",
+            ),
             # A server that reports the field as null still reported the
             # details, so the run is not read as one with no cache lookups.
             pytest.param(
